@@ -134,3 +134,14 @@ jobs:
     with:
       push: true
       version: ${{ needs.build.outputs.version }}
+
+  snapshot-images:
+    needs: build
+    if: needs.build.outputs.push_images != 'true'
+    # A snapshot builds every image as a release would, and pushes none, so a dry run of
+    # the release covers the images too. A job of its own, so it holds no packages: write.
+    permissions:
+      contents: read
+    uses: ./.github/workflows/images.yml
+    with:
+      push: false

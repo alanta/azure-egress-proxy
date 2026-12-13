@@ -74,12 +74,13 @@ checks.
 
 **One image build.** `images.yml` is a reusable workflow that defines how the proxy,
 sample-app, control-plane and portal images are built (amd64 + arm64). `ci.yml` calls it with
-`push: false`; `release.yml` calls it with `push: true` and the release version. A change to
-a Dockerfile, a builder action or the build itself is therefore built by CI exactly as a
+`push: false`; `release.yml` calls it with `push: true` and the release version, and with
+`push: false` in a snapshot build, so a snapshot builds every image and pushes none. A change
+to a Dockerfile, a builder action or the build itself is therefore built by CI exactly as a
 release would build it. Only the GHCR login and the push run in a release alone.
 `images.yml` has no `permissions:` block on purpose: a called workflow can only narrow what
-its caller grants, so each calling job declares the token it hands over (read-only in CI,
-`packages: write` in the release).
+its caller grants, so each calling job declares the token it hands over (read-only in CI and
+in a snapshot, `packages: write` in the release).
 
 **Go toolchain consistency.** The Go line is declared in `proxy/go.mod`, `proxy/Dockerfile`
 and every `setup-go` step. Dependabot bumps the Dockerfile tag on its own and can't bump

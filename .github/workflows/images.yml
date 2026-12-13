@@ -1,9 +1,9 @@
 name: Images
 
-# The one definition of how the released container images are built. ci.yml calls it with
-# push: false, release.yml with push: true, so a change to this file (a builder action, a
-# platform, a build input) is built by CI exactly as a release would build it. Only the
-# GHCR login and the push itself run in release alone.
+# The one definition of how the released container images are built. ci.yml and a snapshot
+# of release.yml call it with push: false, a release with push: true, so a change to this
+# file (a builder action, a platform, a build input) is built by CI exactly as a release
+# would build it. Only the GHCR login and the push itself run in a release alone.
 #
 # No `permissions:` block here, deliberately: a called workflow can only narrow the token
 # its caller grants, and declaring `packages: write` would make the read-only CI caller
