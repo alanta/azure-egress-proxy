@@ -131,7 +131,7 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7
         with:
-          go-version: '1.25'
+          go-version: '1.27'
           check-latest: true
       - name: Install actionlint
         # Pinned explicitly (never @latest), like govulncheck; the Go checksum database makes
@@ -157,7 +157,7 @@ jobs:
         # Same version policy as release.yml: the 1.25 line, always its newest patch, so
         # this job actually catches what a release build would ship.
         with:
-          go-version: '1.25'
+          go-version: '1.27'
           check-latest: true
       - name: Install govulncheck
         # v1.7.0 pinned explicitly (never @latest): golang.org/x/vuln v1.8.0 needs go >=1.26
