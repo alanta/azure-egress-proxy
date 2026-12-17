@@ -7,7 +7,7 @@ on:
       - main
   schedule:
     # Weekly stdlib-vuln sweep: Dependabot cannot bump the `go` directive in go.mod
-    # (dependabot-core#13520), and release.yml now floats to the newest 1.25.x patch
+    # (dependabot-core#13520), and release.yml now floats to the newest 1.27.x patch
     # rather than pinning go.mod exactly, so this is the gate that actually catches a
     # reachable stdlib CVE between manual bumps.
     - cron: '0 6 * * 1'
@@ -131,7 +131,7 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7
         with:
-          go-version: '1.25'
+          go-version: '1.27'
           check-latest: true
       - name: Install actionlint
         # Pinned explicitly (never @latest), like govulncheck; the Go checksum database makes
@@ -154,14 +154,14 @@ jobs:
           persist-credentials: false
       - name: Set up Go
         uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7
-        # Same version policy as release.yml: the 1.25 line, always its newest patch, so
+        # Same version policy as release.yml: the 1.27 line, always its newest patch, so
         # this job actually catches what a release build would ship.
         with:
-          go-version: '1.25'
+          go-version: '1.27'
           check-latest: true
       - name: Install govulncheck
         # v1.7.0 pinned explicitly (never @latest): golang.org/x/vuln v1.8.0 needs go >=1.26
-        # to install and would fail this job outright while the proxy stays on the 1.25 line.
+        # to install and would fail this job outright while the proxy stays on the 1.27 line.
         run: go install golang.org/x/vuln/cmd/govulncheck@v1.7.0
         env:
           GOTOOLCHAIN: local
