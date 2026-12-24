@@ -14,6 +14,7 @@
     <PackageReference Include="Azure.Storage.Blobs" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <PackageReference Include="Microsoft.Bcl.Cryptography" />
     <!-- Pinned above the transitive 2.0.0 that Microsoft.AspNetCore.OpenApi drags in: that
          version carries GHSA-v5pm-xwqc-g5wc (high — circular schema references terminate
          parsing), fixed in 2.7.5. Stays on the 2.x line, which is what ASP.NET Core 10 targets. -->
