@@ -1,4 +1,4 @@
-<Project Sdk="Aspire.AppHost.Sdk/13.5.4">
+<Project Sdk="Aspire.AppHost.Sdk/13.6.5">
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
@@ -20,6 +20,10 @@
     <Content Remove="AllowlistSeeder\**\*" />
     <EmbeddedResource Remove="AllowlistSeeder\**\*" />
     <None Remove="AllowlistSeeder\**\*" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="YamlDotNet" />
   </ItemGroup>
 
 </Project>
