@@ -48,7 +48,6 @@ public sealed class RuntimeOptions
 public sealed class RuntimeClient(
     ArmClient arm,
     MetricsQueryClient metrics,
-    ArmDirectClient armDirect,
     RuntimeOptions options,
     ILogger<RuntimeClient> logger)
 {
@@ -66,7 +65,7 @@ public sealed class RuntimeClient(
             var scaleSet = await group.GetVirtualMachineScaleSets()
                 .GetAsync(options.ScaleSetName, cancellationToken: cancellationToken);
 
-            var addresses = await InstanceAddressesAsync(options.ScaleSetName, cancellationToken);
+            var addresses = await InstanceAddressesAsync(group, options.ScaleSetName, cancellationToken);
             var instances = new List<ProxyInstance>();
 
             await foreach (var vm in scaleSet.Value.GetVirtualMachineScaleSetVms()
@@ -108,32 +107,40 @@ public sealed class RuntimeClient(
     /// </summary>
     public async Task<EgressPool?> EgressPoolAsync(CancellationToken cancellationToken)
     {
-        if (!Configured() || string.IsNullOrWhiteSpace(options.PublicIpPrefixName))
+        if (ResourceGroup() is not { } group || string.IsNullOrWhiteSpace(options.PublicIpPrefixName))
         {
             return null;
         }
 
-        var snapshot = await armDirect.PrefixAsync(
-            options.SubscriptionId!, options.ResourceGroup!, options.PublicIpPrefixName, cancellationToken);
-
-        if (snapshot is null)
+        PublicIPPrefixData prefix;
+        try
         {
+            var response = await group.GetPublicIPPrefixes()
+                .GetAsync(options.PublicIpPrefixName, cancellationToken: cancellationToken);
+            prefix = response.Value.Data;
+        }
+        // Broader than RequestFailedException on purpose: the SDK reports a spent network timeout as
+        // a cancellation, and that is a failed read unless it was the caller who cancelled.
+        catch (Exception e) when (!cancellationToken.IsCancellationRequested)
+        {
+            logger.LogError(e, "reading the egress public IP prefix failed");
             return null;
         }
 
-        var length = snapshot.PrefixLength;
+        var length = prefix.PrefixLength ?? 0;
+        var addressIds = prefix.PublicIPAddresses.Select(address => address.Id.ToString()).ToList();
 
         return new EgressPool(
             // The resource always has a name; falling back to the configured one keeps the panel
             // labelled rather than blank if ARM ever omits it.
-            snapshot.Name ?? options.PublicIpPrefixName,
-            snapshot.IPPrefix,
+            prefix.Name ?? options.PublicIpPrefixName,
+            prefix.IPPrefix,
             length,
             // An IPv4 prefix of length /n holds 2^(32-n) addresses. Azure reserves none of a
             // public IP prefix, unlike a subnet, so this is the usable count as well.
             length is > 0 and <= 32 ? 1 << (32 - length) : 0,
-            snapshot.AddressIds.Count,
-            snapshot.AddressIds,
+            addressIds.Count,
+            addressIds,
             Freshness.Now);
     }
 
@@ -199,28 +206,40 @@ public sealed class RuntimeClient(
     /// network interfaces rather than on the VM, so they need their own pass — and they are the
     /// half of the runtime view that actually matters to a partner allowlist.
     ///
-    /// <para>Delegated to <see cref="ArmDirectClient"/>, which calls ARM directly: the SDK
-    /// sends an API version that is not available for this operation in every region, and answers
-    /// a 400 that looks like a permissions problem. The client degrades to an empty map rather
-    /// than throwing, so a node table without addresses is the worst case here.</para>
+    /// <para>An empty map is a degraded panel, never an exception: the node table drops its address
+    /// column and the rest of the runtime view still renders.</para>
     /// </summary>
-    private Task<Dictionary<string, string>> InstanceAddressesAsync(
+    private async Task<Dictionary<string, string>> InstanceAddressesAsync(
+        ResourceGroupResource group,
         string scaleSetName,
-        CancellationToken cancellationToken) =>
-        armDirect.ForScaleSetAsync(
-            options.SubscriptionId!, options.ResourceGroup!, scaleSetName, cancellationToken);
-
-    /// <summary>True when the hub subscription and resource group are configured; the direct ARM
-    /// reads need those two strings rather than an SDK resource object.</summary>
-    private bool Configured()
+        CancellationToken cancellationToken)
     {
-        if (string.IsNullOrWhiteSpace(options.SubscriptionId) || string.IsNullOrWhiteSpace(options.ResourceGroup))
+        var addresses = new Dictionary<string, string>(StringComparer.Ordinal);
+
+        try
         {
-            logger.LogWarning("no hub subscription/resource group configured; runtime surfaces will be empty");
-            return false;
+            await foreach (var address in group
+                .GetVirtualMachineScaleSetPublicIPAddressesAsync(scaleSetName, cancellationToken))
+            {
+                // .../virtualMachines/{instanceId}/networkInterfaces/... — the instance id is the
+                // segment after virtualMachines, which is how an address is attributed to a node.
+                var segments = address.Id?.ToString().Split('/') ?? [];
+                var index = Array.FindIndex(segments, s =>
+                    string.Equals(s, "virtualMachines", StringComparison.OrdinalIgnoreCase));
+
+                if (index >= 0 && index + 1 < segments.Length && !string.IsNullOrEmpty(address.IPAddress))
+                {
+                    addresses[segments[index + 1]] = address.IPAddress;
+                }
+            }
+        }
+        // As broad as the prefix read, and for the same reason.
+        catch (Exception e) when (!cancellationToken.IsCancellationRequested)
+        {
+            logger.LogWarning(e, "instance public IPs could not be read; the node table will omit addresses");
         }
 
-        return true;
+        return addresses;
     }
 
     private ResourceGroupResource? ResourceGroup()

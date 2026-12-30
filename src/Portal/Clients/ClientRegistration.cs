@@ -12,8 +12,6 @@ public static class ClientRegistration
     /// </summary>
     internal const string ControlPlaneResilienceKey = nameof(ControlPlaneClient) + "-standard";
 
-    internal const string InstanceAddressResilienceKey = ArmDirectClient.HttpClientName + "-standard";
-
     /// <summary>
     /// What a panel is allowed to spend before it gives up and says so.
     ///
@@ -139,24 +137,6 @@ public static class ClientRegistration
             provider.GetRequiredService<Azure.Core.TokenCredential>(),
             default(string),
             new ArmClientOptions().WithBudget()));
-
-        // One ARM call the SDK cannot make here — see ArmDirectClient. Same budget as
-        // everything else, keyed the same way.
-        services.AddHttpClient(ArmDirectClient.HttpClientName, client =>
-            client.BaseAddress = new Uri("https://management.azure.com/"));
-        services.AddSingleton<ArmDirectClient>();
-
-        services.Configure<Microsoft.Extensions.Http.Resilience.HttpStandardResilienceOptions>(
-            InstanceAddressResilienceKey,
-            resilience =>
-            {
-                resilience.AttemptTimeout.Timeout = Budget.Attempt;
-                resilience.TotalRequestTimeout.Timeout = Budget.Total;
-                resilience.Retry.MaxRetryAttempts = Budget.Retries;
-                resilience.Retry.Delay = Budget.RetryDelay;
-                resilience.Retry.BackoffType = Polly.DelayBackoffType.Constant;
-                resilience.CircuitBreaker.SamplingDuration = TimeSpan.FromSeconds(30);
-            });
 
         services.AddSingleton<AuditClient>();
         services.AddSingleton<RuntimeClient>();
