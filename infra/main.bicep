@@ -144,7 +144,7 @@ param resourceGroupTags object = {}
 // The hub group is created by phase 1, so it is referenced rather than declared. Split ownership
 // of resource-group creation is a thing to get wrong on a partial teardown: teardown.sh deletes
 // all three regardless of which phase made them.
-resource hubRg 'Microsoft.Resources/resourceGroups@2024-03-01' existing = {
+resource hubRg 'Microsoft.Resources/resourceGroups@2024-07-01' existing = {
   name: hubResourceGroupName
 }
 

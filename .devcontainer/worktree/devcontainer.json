@@ -14,7 +14,7 @@
   ],
   "postCreateCommand": "git config --global --add safe.directory '${containerWorkspaceFolder}'",
   "features": {
-    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+    "ghcr.io/devcontainers/features/docker-in-docker:4": {}
   },
   "customizations": {
     "vscode": {
