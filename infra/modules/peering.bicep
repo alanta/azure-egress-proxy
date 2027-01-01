@@ -7,7 +7,7 @@ param peeringName string
 @description('Remote virtual network resource ID.')
 param remoteVnetResourceId string
 
-resource localVnet 'Microsoft.Network/virtualNetworks@2025-01-01' existing = {
+resource localVnet 'Microsoft.Network/virtualNetworks@2025-05-01' existing = {
   name: localVnetName
 }
 
