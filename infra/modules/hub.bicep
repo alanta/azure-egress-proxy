@@ -324,7 +324,7 @@ module proxyPublicIpPrefix 'br/public:avm/res/network/public-ip-prefix:0.8.0' = 
 // the pool. Inline pools in the LB body don't touch NIC-side membership.
 var loadBalancerName = '${namePrefix}-proxy-ilb'
 
-resource proxyLoadBalancer 'Microsoft.Network/loadBalancers@2024-05-01' = {
+resource proxyLoadBalancer 'Microsoft.Network/loadBalancers@2024-10-01' = {
   name: loadBalancerName
   location: location
   sku: {
