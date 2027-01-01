@@ -1,7 +1,7 @@
 FROM mcr.microsoft.com/devcontainers/dotnet:3.0.1-10.0-noble
 
 ARG TARGETARCH
-ARG ASPIRE_CLI_VERSION=13.5.4
+ARG ASPIRE_CLI_VERSION=17.0.2
 
 ENV DEBIAN_FRONTEND=noninteractive
 
