@@ -721,7 +721,7 @@
           "Microsoft.AspNetCore.OpenApi": "[10.0.16, )",
           "Microsoft.Bcl.Cryptography": "[11.0.1, )",
           "Microsoft.OpenApi": "[2.13.1, )",
-          "Scalar.AspNetCore": "[2.17.9, )",
+          "Scalar.AspNetCore": "[3.6.0, )",
           "ServiceDefaults": "[1.0.0, )"
         }
       },
@@ -887,9 +887,9 @@
       },
       "Scalar.AspNetCore": {
         "type": "CentralTransitive",
-        "requested": "[2.17.9, )",
-        "resolved": "2.17.9",
-        "contentHash": "/HulaHnMtDfMuVIFOSzzYAqFnF4rm/Ih/bLK0hu5RBKrggbjd6UTJOzXIXqzaOGPQ7Kjy12gotQym+QhZJas+A=="
+        "requested": "[3.6.0, )",
+        "resolved": "3.6.0",
+        "contentHash": "pgxaNOG0zXCKE7JpyiIAHUkfn/azr1X8WR3dDYMacfEmQvBLoj/+TZAtp2ShiyMMXzGtpuPaRqKVvpl7wc+t5A=="
       }
     }
   }
