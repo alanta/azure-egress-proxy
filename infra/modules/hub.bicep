@@ -169,7 +169,7 @@ var cloudInit = replace(
   '5'
 )
 
-module proxyNsg 'br/public:avm/res/network/network-security-group:0.5.3' = {
+module proxyNsg 'br/public:avm/res/network/network-security-group:0.5.4' = {
   name: 'proxy-nsg'
   params: {
     name: '${namePrefix}-proxy-nsg'
@@ -178,7 +178,7 @@ module proxyNsg 'br/public:avm/res/network/network-security-group:0.5.3' = {
   }
 }
 
-module hubVnet 'br/public:avm/res/network/virtual-network:0.10.2' = {
+module hubVnet 'br/public:avm/res/network/virtual-network:0.11.0' = {
   name: 'hub-vnet'
   params: {
     name: '${namePrefix}-hub-vnet'
@@ -393,7 +393,7 @@ resource proxyLoadBalancer 'Microsoft.Network/loadBalancers@2024-10-01' = {
   }
 }
 
-module allowlistStorage 'br/public:avm/res/storage/storage-account:0.33.1' = {
+module allowlistStorage 'br/public:avm/res/storage/storage-account:0.33.4' = {
   name: 'allowlist-storage'
   params: {
     name: take(replace('${namePrefix}${uniqueString(subscription().id, resourceGroup().name, 'allowlist')}', '-', ''), 24)
@@ -491,7 +491,7 @@ var vmssNicConfiguration = [
   }
 ]
 
-module proxyVmss 'br/public:avm/res/compute/virtual-machine-scale-set:0.11.1' = {
+module proxyVmss 'br/public:avm/res/compute/virtual-machine-scale-set:0.12.0' = {
   name: 'proxy-vmss'
   params: {
     name: '${namePrefix}-proxy-vmss'
